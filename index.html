@@ -70,13 +70,18 @@
         list.textContent = "";
 
         try {
-          const response = await fetch("https://api.github.com/users/AsmanovLev/repos?per_page=100&sort=updated");
+          const response = await fetch("https://api.github.com/users/AsmanovLev/repos?per_page=100");
           if (!response.ok) {
             throw new Error("GitHub API request failed");
           }
 
           const repos = await response.json();
-          const publicRepos = repos.filter((repo) => !repo.fork);
+          const publicRepos = repos
+            .filter((repo) => !repo.fork && repo.full_name !== "AsmanovLev/AsmanovLev")
+            .sort((a, b) => {
+              const starsDifference = b.stargazers_count - a.stargazers_count;
+              return starsDifference || a.name.localeCompare(b.name);
+            });
 
           if (publicRepos.length === 0) {
             const emptyItem = document.createElement("li");
